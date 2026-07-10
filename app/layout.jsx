@@ -1,6 +1,8 @@
 export const metadata = {
   title: "Fila Zero - Supermercado Pompeia",
-  description: "Sistema de fila virtual com Next.js, SQLite e tempo real."
+  description: "Sistema de fila virtual com Next.js, SQLite e tempo real.",
+  manifest: "/manifest.json",
+  themeColor: "#00477f",
 };
 
 export default function RootLayout({ children }) {
@@ -16,3 +18,4 @@ export default function RootLayout({ children }) {
     </html>
   );
 }
+
