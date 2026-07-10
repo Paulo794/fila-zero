@@ -1696,3 +1696,33 @@ window.ticketOrchestration = {
   finishService: (ticketId) => api(`/api/tickets/${ticketId}/finish`, { method: "POST" }),
   getState: loadState
 };
+
+// Lógica de resiliência e feedback offline (PRD-2)
+function updateOnlineStatus() {
+  const isOffline = !navigator.onLine;
+  let banner = document.getElementById('offline-banner');
+  
+  if (isOffline) {
+    if (!banner) {
+      banner = document.createElement('div');
+      banner.id = 'offline-banner';
+      banner.style.cssText = 'background: #ea580c; color: white; text-align: center; padding: 4px; font-size: 12px; font-weight: bold; position: sticky; top: 0; z-index: 9999;';
+      banner.textContent = '⚠️ Operando em modo offline - Sem conexão com a internet';
+      document.body.prepend(banner);
+    }
+  } else {
+    if (banner) banner.remove();
+  }
+}
+window.addEventListener('online', updateOnlineStatus);
+window.addEventListener('offline', updateOnlineStatus);
+updateOnlineStatus(); // Verifica ao carregar
+
+// Registro do Service Worker (PRD-2)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').then((registration) => {
+    console.log('ServiceWorker registrado com sucesso no escopo: ', registration.scope);
+  }).catch((error) => {
+    console.error('Falha ao registrar o ServiceWorker: ', error);
+  });
+}
