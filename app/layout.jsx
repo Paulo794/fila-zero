@@ -10,7 +10,7 @@ export const viewport = {
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="pt-BR">
+    <html lang="pt-BR" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
@@ -30,8 +30,23 @@ export default function RootLayout({ children }) {
             `,
           }}
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                var path = window.location.pathname;
+                var script = document.createElement('script');
+                if (path.startsWith('/admin')) script.src = '/admin.js';
+                else if (path.startsWith('/attendant')) script.src = '/attendant.js';
+                else if (path.startsWith('/login')) script.src = '/login.js';
+                else script.src = '/app.js';
+                document.head.appendChild(script);
+              })();
+            `
+          }}
+        />
       </head>
-      <body>{children}</body>
+      <body suppressHydrationWarning>{children}</body>
     </html>
   );
 }

@@ -362,8 +362,21 @@ async function syncSession() {
 }
 
 async function loadState() {
-  const state = await api(`/api/state?customer_id=${encodeURIComponent(identity.customerId)}`);
-  applyState(state);
+  try {
+    const state = await api(`/api/state?customer_id=${encodeURIComponent(identity.customerId)}`);
+    localStorage.setItem("filaZeroCachedState", JSON.stringify(state));
+    applyState(state);
+  } catch (error) {
+    if (!navigator.onLine || error.name === 'TypeError') {
+      const cached = localStorage.getItem("filaZeroCachedState");
+      if (cached) {
+        console.warn("[Offline] Carregando estado do cache local.");
+        applyState(JSON.parse(cached));
+      }
+    } else {
+      throw error;
+    }
+  }
 }
 
 async function loadCart() {

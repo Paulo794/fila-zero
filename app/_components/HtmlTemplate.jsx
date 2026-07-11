@@ -9,5 +9,5 @@ function readBodyTemplate(fileName) {
 }
 
 export default function HtmlTemplate({ fileName }) {
-  return <div dangerouslySetInnerHTML={{ __html: readBodyTemplate(fileName) }} />;
+  return <div suppressHydrationWarning dangerouslySetInnerHTML={{ __html: readBodyTemplate(fileName) }} />;
 }
