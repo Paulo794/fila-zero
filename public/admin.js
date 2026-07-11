@@ -254,17 +254,28 @@ function roleLabel(role) {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(path, {
+  const fetchOptions = {
     method: options.method || "GET",
     headers: {
       "content-type": "application/json",
       ...csrfHeader()
     },
     body: options.body ? JSON.stringify(options.body) : undefined
-  });
-  const payload = await parseApiPayload(response);
-  if (!response.ok || payload.error) throw new Error(payload.error || "Falha na API.");
-  return payload;
+  };
+
+  try {
+    const response = await fetch(path, fetchOptions);
+    const payload = await parseApiPayload(response);
+    if (!response.ok || payload.error) throw new Error(payload.error || "Falha na API.");
+    return payload;
+  } catch (error) {
+    if (error.name === 'TypeError' && fetchOptions.method !== "GET" && window.offlineSync) {
+      console.warn('[Offline] Rede indisponível. Salvando requisição no IndexedDB para sincronização futura.', path);
+      await window.offlineSync.saveToOutbox({ path, options: fetchOptions });
+      return { ok: true, offline: true };
+    }
+    throw error;
+  }
 }
 
 async function parseApiPayload(response) {
