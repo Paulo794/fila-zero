@@ -4175,3 +4175,51 @@ textarea:focus {
     padding: 16px;
   }
 }
+
+/* PWA Floating Banners */
+.floating-banner {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 10000;
+  background: white;
+  padding: 16px;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.15), 0 2px 8px rgba(0,0,0,0.1);
+  width: 90%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  animation: slideUp 0.3s ease-out;
+}
+.floating-banner[hidden] {
+  display: none !important;
+}
+.banner-content {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.banner-content strong {
+  font-size: 16px;
+  color: var(--blue-dark);
+}
+.banner-content span {
+  font-size: 14px;
+  color: var(--text-muted);
+}
+.banner-actions {
+  display: flex;
+  gap: 8px;
+}
+.banner-actions button {
+  flex: 1;
+  padding: 10px;
+  font-size: 14px;
+}
+@keyframes slideUp {
+  from { opacity: 0; transform: translate(-50%, 20px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}

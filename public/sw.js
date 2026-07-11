@@ -1,5 +1,5 @@
-const CACHE_NAME = 'fila-zero-shell-v6';
-const CACHE_VERSION_PARAM = '?v=6';
+const CACHE_NAME = 'fila-zero-shell-v8';
+const CACHE_VERSION_PARAM = '?v=8';
 
 const APP_SHELL = [
   '/',
@@ -22,7 +22,7 @@ const APP_SHELL = [
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) => {
-      console.log('[Service Worker] Realizando cache do App Shell v6');
+      console.log('[Service Worker] Realizando cache do App Shell v8');
       return cache.addAll(APP_SHELL);
     })
   );
@@ -44,8 +44,14 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('fetch', (event) => {
-  // Ignora requisições não-GET, rotas da API e arquivos internos do Next.js
-  if (event.request.method !== 'GET' || event.request.url.includes('/api/') || event.request.url.includes('/_next/')) {
+  // Ignora requisições não-GET, rotas da API, arquivos do Next.js e fontes externas (para evitar erro de CSP no fetch)
+  if (
+    event.request.method !== 'GET' ||
+    event.request.url.includes('/api/') ||
+    event.request.url.includes('/_next/') ||
+    event.request.url.includes('fonts.googleapis.com') ||
+    event.request.url.includes('fonts.gstatic.com')
+  ) {
     return;
   }
 

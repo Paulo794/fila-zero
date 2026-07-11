@@ -291,7 +291,54 @@ const offerProfilesBySector = {
 
 init();
 
+let deferredPrompt;
+
+function trackPwaEvents() {
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const banner = document.getElementById("installPwaBanner");
+    if (banner && !localStorage.getItem("filaZeroPwaDismissed")) {
+      banner.hidden = false;
+    }
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.ready.then(registration => {
+      registration.addEventListener('updatefound', () => {
+        const newWorker = registration.installing;
+        newWorker.addEventListener('statechange', () => {
+          if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
+            document.getElementById("updatePwaBanner").hidden = false;
+          }
+        });
+      });
+    });
+  }
+
+  const btnInstall = document.querySelector("#btnInstallPwa");
+  if (btnInstall) btnInstall.addEventListener("click", async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const { outcome } = await deferredPrompt.userChoice;
+    if (outcome === 'accepted') document.getElementById("installPwaBanner").hidden = true;
+    deferredPrompt = null;
+  });
+
+  const btnClose = document.querySelector("#btnClosePwaBanner");
+  if (btnClose) btnClose.addEventListener("click", () => {
+    document.getElementById("installPwaBanner").hidden = true;
+    localStorage.setItem("filaZeroPwaDismissed", "true");
+  });
+
+  const btnUpdate = document.querySelector("#btnUpdatePwa");
+  if (btnUpdate) btnUpdate.addEventListener("click", () => {
+    window.location.reload();
+  });
+}
+
 async function init() {
+  trackPwaEvents();
   syncMobileViewport();
   simplifyStatusDetails();
   bindEvents();
